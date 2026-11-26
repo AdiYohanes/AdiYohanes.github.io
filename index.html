@@ -505,78 +505,115 @@
 
         /* Process Section */
         .process-section {
-            padding: 120px 60px;
+            padding: clamp(72px, 8vw, 120px) clamp(24px, 4vw, 60px);
             border-top: 1px solid var(--border);
         }
 
+        .process-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+            grid-template-areas:
+                "intro preview"
+                "steps preview";
+            align-items: center;
+            column-gap: clamp(32px, 6vw, 88px);
+            row-gap: 32px;
+            max-width: 1200px;
+            margin-inline: auto;
+        }
+
         .process-header {
-            text-align: center;
-            margin-bottom: 80px;
+            grid-area: intro;
+            align-self: end;
         }
 
         .process-header h2 {
-            font-size: 3rem;
-            font-weight: 700;
-            margin-bottom: 16px;
+            margin-bottom: 8px;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            line-height: 1.02;
+            letter-spacing: -0.04em;
         }
 
-        .process-header p {
+        .process-header p, .process-step p {
             color: var(--text-gray);
-            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .process-preview {
+            grid-area: preview;
+            min-width: 0;
+        }
+
+        .process-preview-frame {
+            display: grid;
+            place-items: center;
+            min-height: 260px;
+            aspect-ratio: 3 / 2;
+            padding: clamp(12px, 3vw, 36px);
+            border-radius: 16px;
+            background: linear-gradient(145deg, #421e13, #211510 58%, #151211);
+        }
+
+        .process-preview img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 20px 42px rgba(10, 5, 3, 0.45);
+        }
+
+        .process-preview figcaption {
+            margin-top: 12px;
+            color: var(--text-gray);
+            font-size: 0.875rem;
         }
 
         .process-steps {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto;
+            grid-area: steps;
+            align-self: start;
+            list-style: none;
         }
 
         .process-step {
-            text-align: center;
-            padding: 30px 20px;
-            position: relative;
+            display: grid;
+            grid-template-columns: 2.5rem minmax(0, 1fr);
+            gap: 12px;
+            padding: 14px 0;
+            border-top: 1px solid var(--border);
         }
 
-        .process-step::after {
-            content: '→';
-            position: absolute;
-            right: -20px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-dim);
-            font-size: 1.5rem;
-        }
-
-        .process-step:last-child::after {
-            display: none;
+        .process-step:last-child {
+            border-bottom: 1px solid var(--border);
         }
 
         .step-number {
-            width: 60px;
-            height: 60px;
-            border: 2px solid var(--accent);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            font-weight: 700;
             color: var(--accent);
-            margin: 0 auto 20px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            line-height: 1.6;
+            font-variant-numeric: tabular-nums;
         }
 
-        .process-step h4 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 10px;
+        .process-step h3 {
+            margin-bottom: 4px;
+            font-size: 1.0625rem;
         }
 
         .process-step p {
-            color: var(--text-gray);
-            font-size: 0.85rem;
-            line-height: 1.6;
+            font-size: 0.9375rem;
+        }
+
+        @media (max-width: 760px) {
+            .process-layout {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: "intro" "preview" "steps";
+                row-gap: 24px;
+            }
+
+            .process-preview-frame {
+                min-height: 0;
+                aspect-ratio: 7 / 4;
+            }
         }
 
         /* CTA Section */
@@ -592,8 +629,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 600px;
-            height: 600px;
+            width: min(600px, 100%);
+            aspect-ratio: 1;
             background: radial-gradient(circle, rgba(255, 107, 53, 0.08), transparent 70%);
             border-radius: 50%;
         }
@@ -667,9 +704,7 @@
             .hero-left { padding: 120px 40px 60px; }
             .hero-left h1 { font-size: 2.8rem; }
             .work-grid { grid-template-columns: 1fr; }
-            .process-steps { grid-template-columns: repeat(2, 1fr); }
-            .process-step::after { display: none; }
-            .work-section, .process-section, .cta-section { padding: 80px 30px; }
+            .work-section, .cta-section { padding: 80px 30px; }
         }
 
         @media (max-width: 768px) {
@@ -956,32 +991,50 @@
     </section>
 
     <!-- Process Section -->
-    <section class="process-section" id="process">
-        <div class="process-header">
-            <h2>My Process</h2>
-            <p>Pendekatan terstruktur untuk setiap proyek</p>
-        </div>
-        <div class="process-steps">
-            <div class="process-step">
-                <div class="step-number">01</div>
-                <h4>Discover</h4>
-                <p>Memahami business process, pain points, dan goal dari setiap stakeholder.</p>
+    <section class="process-section" id="process" aria-labelledby="process-title">
+        <div class="process-layout">
+            <div class="process-header">
+                <h2 id="process-title">My Process</h2>
+                <p>Pendekatan terstruktur untuk setiap proyek</p>
             </div>
-            <div class="process-step">
-                <div class="step-number">02</div>
-                <h4>Design</h4>
-                <p>Merancang arsitektur sistem, data flow, dan UI/UX yang intuitif.</p>
-            </div>
-            <div class="process-step">
-                <div class="step-number">03</div>
-                <h4>Develop</h4>
-                <p>Membangun dengan clean code, testing, dan dokumentasi yang lengkap.</p>
-            </div>
-            <div class="process-step">
-                <div class="step-number">04</div>
-                <h4>Deploy</h4>
-                <p>Deployment, monitoring, dan iterasi berdasarkan feedback real users.</p>
-            </div>
+            <figure class="process-preview">
+                <div class="process-preview-frame">
+                    <img src="assets/images/projects/project-web-1/dashboard-kost-process.webp"
+                         width="1352" height="520" loading="lazy" decoding="async"
+                         alt="Tampilan ringkasan pendapatan, pengguna, dan okupansi kamar">
+                </div>
+                <figcaption>Dashboard Multi Kost</figcaption>
+            </figure>
+            <ol class="process-steps" role="list">
+                <li class="process-step">
+                    <span class="step-number" aria-hidden="true">01</span>
+                    <div>
+                        <h3>Discover</h3>
+                        <p>Memahami business process, pain points, dan goal dari setiap stakeholder.</p>
+                    </div>
+                </li>
+                <li class="process-step">
+                    <span class="step-number" aria-hidden="true">02</span>
+                    <div>
+                        <h3>Design</h3>
+                        <p>Merancang arsitektur sistem, data flow, dan UI/UX yang intuitif.</p>
+                    </div>
+                </li>
+                <li class="process-step">
+                    <span class="step-number" aria-hidden="true">03</span>
+                    <div>
+                        <h3>Develop</h3>
+                        <p>Membangun dengan clean code, testing, dan dokumentasi yang lengkap.</p>
+                    </div>
+                </li>
+                <li class="process-step">
+                    <span class="step-number" aria-hidden="true">04</span>
+                    <div>
+                        <h3>Deploy</h3>
+                        <p>Deployment, monitoring, dan iterasi berdasarkan feedback real users.</p>
+                    </div>
+                </li>
+            </ol>
         </div>
     </section>
 
