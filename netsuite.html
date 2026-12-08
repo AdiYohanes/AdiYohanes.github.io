@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuiteScript 1.0 → 2.1 Migration — Adi Yohanes</title>
+<meta name="description" content="Fixed-scope SuiteScript 1.0 to 2.1 migration with unit tests and review. Risk report in 3 business days. No production access needed.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+        --bg-dark: #0f0f0f;
+        --bg-card: #1a1a1a;
+        --accent: #ff6b35;
+        --accent-2: #ffd700;
+        --text-white: #ffffff;
+        --text-gray: #999999;
+        --text-dim: #555555;
+        --border: rgba(255, 255, 255, 0.1);
+    }
+
+    html { scroll-padding-top: 90px; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+
+    body {
+        font-family: 'Space Grotesk', sans-serif;
+        background: var(--bg-dark);
+        color: var(--text-white);
+        overflow-x: hidden;
+        line-height: 1.6;
+    }
+
+    a { color: inherit; }
+
+    .nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        padding: 18px clamp(20px, 4vw, 50px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 1000;
+        background: rgba(15, 15, 15, 0.82);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo { font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+
+    .nav-menu { display: flex; gap: 26px; list-style: none; }
+
+    .nav-menu a {
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-gray);
+        transition: color 0.25s ease;
+    }
+
+    .nav-menu a:hover, .nav-menu a[aria-current="page"] { color: var(--text-white); }
+    .nav-menu a[aria-current="page"] { color: var(--accent); }
+
+    .wrap {
+        max-width: 1180px;
+        margin-inline: auto;
+        padding-inline: clamp(22px, 4vw, 60px);
+    }
+
+    /* Hero */
+    .hero { padding: clamp(120px, 15vh, 180px) 0 clamp(56px, 7vw, 88px); }
+
+    .eyebrow {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid rgba(255, 107, 53, 0.35);
+        background: rgba(255, 107, 53, 0.09);
+        border-radius: 40px;
+        color: var(--accent);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        margin-bottom: 26px;
+    }
+
+    .hero h1 {
+        font-size: clamp(2.6rem, 6.4vw, 5.1rem);
+        font-weight: 700;
+        line-height: 1.03;
+        letter-spacing: -0.055em;
+        margin-bottom: 24px;
+        max-width: 16ch;
+    }
+
+    .hero h1 .accent-text { color: var(--accent); }
+
+    .hero p {
+        color: var(--text-gray);
+        font-size: clamp(1rem, 1.3vw, 1.12rem);
+        max-width: 54ch;
+        margin-bottom: 32px;
+    }
+
+    .hero p strong { color: var(--text-white); }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 28px;
+        border-radius: 50px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .btn.primary { background: var(--accent); color: #111; }
+    .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(255, 107, 53, 0.3); }
+
+    .btn.secondary { border: 1px solid var(--border); color: var(--text-white); }
+    .btn.secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* Facts */
+    .facts {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border-block: 1px solid var(--border);
+    }
+
+    .fact { background: var(--bg-dark); padding: 26px clamp(16px, 2.4vw, 32px); }
+
+    .fact b {
+        display: block;
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+        letter-spacing: -0.03em;
+        margin-bottom: 4px;
+    }
+
+    .fact span { color: var(--text-gray); font-size: 0.82rem; }
+
+    /* Sections */
+    section.block { padding: clamp(64px, 8vw, 104px) 0; border-bottom: 1px solid var(--border); }
+
+    .block-head { margin-bottom: 40px; max-width: 62ch; }
+
+    .kicker {
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .block-head h2 {
+        font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1.1;
+        margin-bottom: 14px;
+    }
+
+    .block-head p { color: var(--text-gray); }
+
+    /* Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+    .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 26px;
+        transition: border-color 0.3s ease, transform 0.3s ease;
+    }
+
+    a.card { text-decoration: none; display: block; }
+    a.card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+    .card .num {
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
+
+    .card p { color: var(--text-gray); font-size: 0.9rem; }
+
+    .card .arrow { color: var(--accent); font-size: 0.82rem; font-weight: 600; margin-top: 14px; display: inline-block; }
+
+    .code-inline {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.86em;
+        color: #ffb08c;
+        background: rgba(255, 107, 53, 0.08);
+        padding: 1px 6px;
+        border-radius: 4px;
+    }
+
+    /* Steps */
+    .steps { list-style: none; counter-reset: step; }
+    .steps li {
+        counter-increment: step;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 18px;
+        padding: 22px 0;
+        border-top: 1px solid var(--border);
+    }
+    .steps li:last-child { border-bottom: 1px solid var(--border); }
+    .steps li::before {
+        content: counter(step, decimal-leading-zero);
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding-top: 2px;
+    }
+    .steps h3 { font-size: 1.02rem; margin-bottom: 4px; }
+    .steps p { color: var(--text-gray); font-size: 0.93rem; }
+
+    /* Pricing */
+    .price-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .price-card.featured { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.12); }
+
+    .price-card .plan {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 10px;
+    }
+
+    .price-card h3 { font-size: 1.15rem; margin-bottom: 6px; }
+
+    .price-card .amount { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.03em; margin: 12px 0 2px; }
+    .price-card .meta { color: var(--text-dim); font-size: 0.8rem; margin-bottom: 18px; }
+
+    .price-card ul { list-style: none; margin-top: auto; }
+    .price-card li {
+        color: var(--text-gray);
+        font-size: 0.88rem;
+        padding: 7px 0 7px 22px;
+        position: relative;
+    }
+    .price-card li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-weight: 700;
+    }
+
+    .note { color: var(--text-dim); font-size: 0.85rem; margin-top: 22px; max-width: 70ch; }
+
+    /* Limits */
+    .limits {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 8px 28px;
+    }
+
+    .limits ul { list-style: none; }
+    .limits li {
+        padding: 18px 0 18px 20px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-gray);
+        font-size: 0.93rem;
+        position: relative;
+    }
+    .limits li:last-child { border-bottom: 0; }
+    .limits li::before { content: '×'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+    .limits strong { color: var(--text-white); font-weight: 600; }
+
+    /* CTA */
+    .cta {
+        text-align: center;
+        padding: clamp(72px, 9vw, 120px) 0 clamp(56px, 7vw, 80px);
+        position: relative;
+    }
+
+    .cta::before {
+        content: '';
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(620px, 100%);
+        aspect-ratio: 1;
+        background: radial-gradient(circle, rgba(255, 107, 53, 0.08), transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .cta h2 {
+        font-size: clamp(2rem, 4.6vw, 3.4rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1.06;
+        margin-bottom: 18px;
+        position: relative;
+    }
+
+    .cta > .wrap > p { color: var(--text-gray); max-width: 52ch; margin: 0 auto 32px; position: relative; }
+
+    .cta .btn { position: relative; }
+
+    .footer {
+        border-top: 1px solid var(--border);
+        padding: 34px 0 48px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .footer p { color: var(--text-dim); font-size: 0.82rem; }
+    .footer a {
+        color: var(--text-gray);
+        text-decoration: none;
+        font-size: 0.82rem;
+        margin-left: 22px;
+    }
+    .footer a:hover { color: var(--accent); }
+
+    @media (max-width: 980px) {
+        .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+        .nav-menu { display: none; }
+        .facts { grid-template-columns: repeat(2, 1fr); }
+        .grid-2 { grid-template-columns: 1fr; }
+        .grid-4 { grid-template-columns: 1fr; }
+        .footer { flex-direction: column; align-items: flex-start; }
+        .footer a { margin-left: 0; margin-right: 18px; }
+    }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+    <a class="nav-logo" href="index.html">Adi Yohanes</a>
+    <ul class="nav-menu">
+        <li><a href="index.html#work">Work</a></li>
+        <li><a href="netsuite.html" aria-current="page">NetSuite</a></li>
+        <li><a href="index.html#process">Process</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+</nav>
+
+<main>
+    <header class="hero">
+        <div class="wrap">
+            <span class="eyebrow">SuiteScript 1.0 → 2.1</span>
+            <h1>Your legacy scripts have a deadline.</h1>
+            <p>SuiteScript 1.0 ends support in <strong>2027.1</strong>, and every script must run on <strong>2.1 by 2028.2</strong>. Oracle gives away the API mapping table. What it cannot give you is a check that the behaviour did not change. That part is the work.</p>
+            <div class="actions">
+                <a class="btn primary" href="#offer">See the audit offer</a>
+                <a class="btn secondary" href="#evidence">Read the evidence</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="facts">
+        <div class="fact"><b>2027.1</b><span>1.0 end of support</span></div>
+        <div class="fact"><b>2028.2</b><span>2.1 mandatory</span></div>
+        <div class="fact"><b>11</b><span>unit tests, all passing</span></div>
+        <div class="fact"><b>0</b><span>accounts needed to check</span></div>
+    </div>
+
+    <section class="block" id="problem">
+        <div class="wrap">
+            <div class="block-head">
+                <div class="kicker">The real problem</div>
+                <h2>Renaming a function is not a migration.</h2>
+                <p>These four breaks pass every automated conversion and show up weeks later, in production.</p>
+            </div>
+            <div class="grid-4">
+                <div class="card">
+                    <span class="num">01</span>
+                    <h3>Sublist index moves</h3>
+                    <p>1.0 counts lines from 1, 2.1 from 0. Nothing crashes. The totals and the emails are just wrong.</p>
+                </div>
+                <div class="card">
+                    <span class="num">02</span>
+                    <h3>Empty search goes quiet</h3>
+                    <p>In 1.0 an empty search returns null, so the "nothing to do" branch runs. In 2.1 the callback never fires and the else branch disappears.</p>
+                </div>
+                <div class="card">
+                    <span class="num">03</span>
+                    <h3><span class="code-inline">submitFields</span> skips workflows</h3>
+                    <p>It updates the record without firing user events or workflows. That is a business decision, not a translation.</p>
+                </div>
+                <div class="card">
+                    <span class="num">04</span>
+                    <h3><span class="code-inline">nlapiYieldScript</span> is gone</h3>
+                    <p>No 2.1 equivalent. Long scripts need a Map/Reduce redesign, or they stop halfway and leave the rest unprocessed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="block" id="evidence">
+        <div class="wrap">
+            <div class="block-head">
+                <div class="kicker">Evidence</div>
+                <h2>Check the work before you trust the claim.</h2>
+                <p>All of it is public and runs without a NetSuite account. Each piece states what it does not prove.</p>
+            </div>
+            <div class="grid-3">
+                <a class="card" href="https://github.com/AdiYohanes/netsuite-suitescript-sample" target="_blank" rel="noopener">
+                    <span class="num">01</span>
+                    <h3>Code and tests</h3>
+                    <p>SuiteScript 2.1 with 11 passing unit tests on Oracle's official stubs. CI green on every push.</p>
+                    <span class="arrow">Open repository →</span>
+                </a>
+                <a class="card" href="https://github.com/AdiYohanes/netsuite-suitescript-sample/blob/main/docs/case-study-ss1-to-2.1.md" target="_blank" rel="noopener">
+                    <span class="num">02</span>
+                    <h3>Conversion case study</h3>
+                    <p>A 118-line 1.0 scheduled script converted to 2.1, with the seven decisions automated mapping cannot make.</p>
+                    <span class="arrow">Read the case study →</span>
+                </a>
+                <a class="card" href="https://github.com/AdiYohanes/netsuite-suitescript-sample/blob/main/docs/audits/README.md" target="_blank" rel="noopener">
+                    <span class="num">03</span>
+                    <h3>Independent audits</h3>
+                    <p>Three public 1.0 scripts reviewed as if they arrived in a migration ticket: what breaks, what needs a decision.</p>
+                    <span class="arrow">Read the audits →</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="block" id="how">
+        <div class="wrap">
+            <div class="block-head">
+                <div class="kicker">How the audit works</div>
+                <h2>Four steps, three business days, no production access.</h2>
+                <p>You keep the client relationship. I stay behind the scenes.</p>
+            </div>
+            <ol class="steps">
+                <li>
+                    <div>
+                        <h3>You export</h3>
+                        <p>Script list from <span class="code-inline">Customization &gt; Scripting &gt; Scripts</span>, filtered to non-2.1 versions, plus the files and a short list of workflows that touch them.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h3>I analyse offline</h3>
+                        <p>Every script gets a verdict: safe to convert, convert with a rewrite, or redesign as Map/Reduce. Plus risk notes and an hour estimate.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h3>You get the report</h3>
+                        <p>Per-script findings, the traps that automated conversion misses, and a fixed price to fix them. It stands alone as a migration plan.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h3>You decide</h3>
+                        <p>Take the fixed-price fix pack, or stop. No retainer, no lock-in.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="block" id="offer">
+        <div class="wrap">
+            <div class="block-head">
+                <div class="kicker">Pricing</div>
+                <h2>Fixed scope. Fixed price.</h2>
+                <p>Prices in USD. Larger accounts are priced per batch of 15 after the audit, not on a vague hourly estimate.</p>
+            </div>
+            <div class="grid-3">
+                <div class="price-card featured">
+                    <span class="plan">Start here</span>
+                    <h3>Audit</h3>
+                    <div class="amount">$450</div>
+                    <div class="meta">3 business days</div>
+                    <ul>
+                        <li>Whole script inventory</li>
+                        <li>Per-script risk verdict</li>
+                        <li>Hour estimate</li>
+                        <li>Fixed-price quote for fixes</li>
+                    </ul>
+                </div>
+                <div class="price-card">
+                    <span class="plan">Most common</span>
+                    <h3>Fix Pack</h3>
+                    <div class="amount">$1,800</div>
+                    <div class="meta">10 business days · up to 5 scripts</div>
+                    <ul>
+                        <li>2.1 code, reviewed</li>
+                        <li>Unit tests per script</li>
+                        <li>Sandbox verification checklist</li>
+                    </ul>
+                </div>
+                <div class="price-card">
+                    <span class="plan">Full batch</span>
+                    <h3>Migration Batch</h3>
+                    <div class="amount">$4,500</div>
+                    <div class="meta">4 weeks · up to 15 scripts</div>
+                    <ul>
+                        <li>Everything in Fix Pack</li>
+                        <li>Map/Reduce redesign where needed</li>
+                        <li>Deploy runbook and handover call</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="note">Payment: audit invoiced on delivery. Fix Pack and Batch: 40% to start, 60% on sandbox sign-off.</p>
+        </div>
+    </section>
+
+    <section class="block" id="limits">
+        <div class="wrap">
+            <div class="block-head">
+                <div class="kicker">What you are buying, and what you are not</div>
+                <h2>Honest limits.</h2>
+            </div>
+            <div class="limits">
+                <ul>
+                    <li><strong>No production access.</strong> Not for the audit, not for the fixes.</li>
+                    <li><strong>Unit tests prove logic, not NetSuite behaviour.</strong> Governance, custom statuses and workflow side effects are only proven in your sandbox, and the report marks which ones remain unproven.</li>
+                    <li><strong>Conversion is not the product.</strong> Oracle's mapping does the mechanical part for free. You pay for the review and the tests.</li>
+                    <li><strong>Nothing is called migrated until it runs in a sandbox.</strong> That distinction is in the document, not in a footnote.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta" id="contact">
+        <div class="wrap">
+            <h2>Send the script list.<br>Get scope back in a day.</h2>
+            <p>Based in Indonesia (UTC+7), working with partners across AU, US and EU time zones.</p>
+            <a class="btn primary" href="mailto:adiyohanes19@gmail.com?subject=SuiteScript%20audit%20request">Request the audit</a>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="wrap" style="display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; width:100%;">
+        <p>© 2025 Adi Yohanes. Built with code and coffee.</p>
+        <div>
+            <a href="index.html">Home</a>
+            <a href="https://github.com/AdiYohanes" target="_blank" rel="noopener">GitHub</a>
+            <a href="mailto:adiyohanes19@gmail.com">Email</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

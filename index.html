@@ -338,6 +338,23 @@
             background: linear-gradient(135deg, #1a2e2e, #1b5569);
         }
 
+        .work-card-image.gradient-5 {
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255, 107, 53, 0.28), transparent 55%),
+                linear-gradient(135deg, #1f1410, #2b1a12 60%, #141414);
+        }
+
+        .work-card-image .code-mark {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: clamp(1rem, 2vw, 1.45rem);
+            letter-spacing: 0.04em;
+            color: #ffb08c;
+            border: 1px solid rgba(255, 107, 53, 0.35);
+            background: rgba(0, 0, 0, 0.28);
+            padding: 12px 18px;
+            border-radius: 10px;
+        }
+
         .work-card-content {
             padding: 28px;
         }
@@ -598,6 +615,7 @@
         <div class="nav-logo">Adi Yohanes</div>
         <ul class="nav-menu">
             <li><a href="#work">Work</a></li>
+            <li><a href="netsuite.html">NetSuite</a></li>
             <li><a href="#process">Process</a></li>
             <li><a href="#contact">Contact</a></li>
         </ul>
@@ -700,6 +718,18 @@
                     <p>Aplikasi web PWA untuk teknisi lapangan yang terintegrasi dengan work order NetSuite.</p>
                 </div>
             </div>
+            <a href="netsuite.html" class="work-card-link">
+            <div class="work-card" data-category="erp">
+                <div class="work-card-image gradient-5">
+                    <span class="code-mark">1.0 → 2.1</span>
+                </div>
+                <div class="work-card-content">
+                    <span class="tag">NetSuite</span>
+                    <h3>SuiteScript Migration Practice</h3>
+                    <p>Audit, konversi, dan unit test untuk migrasi SuiteScript 1.0 ke 2.1. Ada repo publik, studi kasus, dan tiga audit kode 1.0 yang bisa dibaca tanpa akun NetSuite.</p>
+                </div>
+            </div>
+            </a>
             <div class="work-card" data-category="erp">
                 <div class="work-card-image gradient-3">📈</div>
                 <div class="work-card-content">
@@ -780,6 +810,7 @@
             <p>© 2025 — Crafted with code &amp; coffee</p>
         </div>
         <div class="footer-right">
+            <a href="netsuite.html">NetSuite Migration</a>
             <a href="https://www.threads.com/@adiiiiu04" target="_blank">Threads</a>
             <a href="https://www.instagram.com/adiiiiu04/" target="_blank">Instagram</a>
             <a href="mailto:adiyohanes19@gmail.com">Email</a>
